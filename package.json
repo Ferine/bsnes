@@ -1,0 +1,21 @@
+{
+  "name": "bsnes-ts",
+  "version": "1.0.0",
+  "description": "SNES emulator written in TypeScript",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "dev": "vite",
+    "build:bundle": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["snes", "emulator", "typescript"],
+  "author": "bsnes-ts",
+  "license": "GPLv3",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
+  }
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bsnes-ts - SNES Emulator in TypeScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .emulator-wrapper {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #emulator-canvas {
+            max-width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #7b91f0 0%, #8a5bb5 100%);
+        }
+
+        .info-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .info-panel h2 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .info-panel h3 {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #a8b3ff;
+        }
+
+        .info-panel ul {
+            list-style-position: inside;
+            line-height: 1.8;
+        }
+
+        .info-panel code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .key-bindings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .key-binding {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 bsnes-ts</h1>
+            <p class="subtitle">Super Nintendo Emulator in TypeScript</p>
+        </header>
+
+        <div class="emulator-wrapper">
+            <div class="canvas-container">
+                <canvas id="emulator-canvas"></canvas>
+            </div>
+
+            <div class="controls">
+                <div class="file-input-wrapper">
+                    <label for="rom-input" class="btn btn-primary">
+                        📁 Load ROM
+                    </label>
+                    <input type="file" id="rom-input" accept=".sfc,.smc">
+                </div>
+                <button id="start-btn" class="btn">▶️ Start</button>
+                <button id="stop-btn" class="btn">⏸️ Pause</button>
+                <button id="save-btn" class="btn">💾 Save State</button>
+                <button id="load-btn" class="btn">📂 Load State</button>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h2>ℹ️ Information</h2>
+
+            <h3>How to Use</h3>
+            <ul>
+                <li>Click <strong>Load ROM</strong> to select a .sfc or .smc SNES ROM file</li>
+                <li>The emulator will start automatically after loading</li>
+                <li>Use <strong>Save State</strong> to save your progress</li>
+                <li>Use <strong>Load State</strong> to restore a saved state</li>
+            </ul>
+
+            <h3>Keyboard Controls</h3>
+            <div class="key-bindings">
+                <div class="key-binding">
+                    <span>D-Pad</span>
+                    <code>Arrow Keys</code>
+                </div>
+                <div class="key-binding">
+                    <span>A Button</span>
+                    <code>X</code>
+                </div>
+                <div class="key-binding">
+                    <span>B Button</span>
+                    <code>Z</code>
+                </div>
+                <div class="key-binding">
+                    <span>X Button</span>
+                    <code>S</code>
+                </div>
+                <div class="key-binding">
+                    <span>Y Button</span>
+                    <code>A</code>
+                </div>
+                <div class="key-binding">
+                    <span>L Trigger</span>
+                    <code>D</code>
+                </div>
+                <div class="key-binding">
+                    <span>R Trigger</span>
+                    <code>C</code>
+                </div>
+                <div class="key-binding">
+                    <span>Start</span>
+                    <code>Enter</code>
+                </div>
+                <div class="key-binding">
+                    <span>Select</span>
+                    <code>Right Shift</code>
+                </div>
+            </div>
+
+            <h3>About</h3>
+            <p>
+                This is a TypeScript port of the bsnes SNES emulator, featuring essential
+                components for SNES emulation including the WDC65816 CPU, PPU graphics
+                processor, SMP sound processor, and DSP audio processing.
+            </p>
+
+            <h3>Technical Details</h3>
+            <ul>
+                <li>Written in pure TypeScript</li>
+                <li>Renders using HTML5 Canvas</li>
+                <li>Audio playback via Web Audio API</li>
+                <li>Supports LoROM and HiROM cartridge mappings</li>
+                <li>Save state support</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>bsnes-ts &copy; 2024 | Based on bsnes by byuu and the bsnes team</p>
+            <p>Licensed under GPLv3</p>
+        </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
